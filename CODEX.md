@@ -15,8 +15,9 @@ Primary user groups:
 
 Current child-related boundary:
 
-- The project may appeal to children through game-like mechanics, but it is not currently a child-specific product.
-- Do not add parent controls, child accounts, guardian dashboards, or child safety workflows unless explicitly requested later.
+- Children and younger riders (alongside casual amateur cyclists) are a primary target audience for Gidon's gamified experience.
+- Design features with age-appropriate safety in mind: avoid incentivizing unsafe speeds, keep ride-time interactions simple, and minimize unnecessary data collection.
+- Do not add parent controls, child accounts, guardian dashboards, or cloud monitoring workflows unless explicitly requested later.
 
 The core user journey is:
 
@@ -60,8 +61,10 @@ The project is organized by simple feature folders and shared services. It is no
 - `lib/main.dart` is the app entry point. It initializes Flutter bindings, opens Isar, prepares permissions, registers the background service, and starts `GidonApp`.
 - `lib/features/navigation/main_navigation_screen.dart` hosts the main tabs: ride map, profile, and games. The ride screen is kept alive while switching tabs.
 - `lib/features/live_tracking/live_tracking_screen.dart` owns the ride recording UI state and coordinates foreground UI updates with the Android background service.
+- `lib/features/route_planner/route_planner_panel.dart` provides the multi-stop bike route planning UI overlaid on the live map.
 - `lib/services/background/background_service.dart` is the Android background isolate entry point. It opens its own Isar connection and writes GPS points while a ride is active.
 - `lib/services/location/` owns GPS data, storage, stats, route filtering, and elevation support.
+- `lib/services/routing/` owns OSM Bike OSRM routing (`BikeRoutingService`), pure planning/arrival/reroute logic (`RoutePlanLogic`), state coordination (`RoutePlanController`), and saved route models (`PlannedRoute`, `RouteWaypoint`).
 - `lib/services/scoring/` owns XP, level, profile, and reward logic.
 - `lib/theme/` owns visual constants.
 
@@ -73,6 +76,7 @@ Isar collections:
 
 - `GpsPoint`: one raw GPS reading captured during a ride. It includes `rideId`, latitude, longitude, altitude, speed, accuracy, and UTC timestamp.
 - `RideMeta`: user-facing metadata for a saved ride. A ride only appears in history after a `RideMeta` record exists.
+- `PlannedRoute`: locally saved multi-stop bicycle route with embedded waypoints (`PlannedWaypointEmbed`), total distance, and polyline coordinates.
 - `UserProfile`: persistent rider stats, level, XP, gold, lifetime distance, duration, max speed, and elevation.
 
 Important persistence rule:
